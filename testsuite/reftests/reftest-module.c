@@ -86,7 +86,7 @@ reftest_module_new (const char *directory,
 
   g_return_val_if_fail (module_name != NULL, NULL);
 
-  full_path = g_module_build_path (directory, module_name);
+  full_path = g_build_filename (directory, module_name, NULL);
 
   result = reftest_module_find_existing (full_path);
   if (result)
@@ -102,7 +102,7 @@ reftest_module_new (const char *directory,
       char *libtool_dir = g_build_filename (directory, ".libs", NULL);
 
       g_free (full_path);
-      full_path = g_module_build_path (libtool_dir, module_name);
+      full_path = g_build_filename (libtool_dir, module_name, NULL);
 
       result = reftest_module_find_existing (full_path);
       if (result)

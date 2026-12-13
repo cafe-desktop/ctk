@@ -133,19 +133,21 @@ _ctk_get_module_path (const gchar *type)
   return result;
 }
 
-/* Like g_module_path, but use .la as the suffix
+/* Build a module file name from a directory, a module name and a file
+ * name suffix, adding the standard library prefix when needed.
  */
 static gchar*
-module_build_la_path (const gchar *directory,
-		      const gchar *module_name)
+module_build_path (const gchar *directory,
+		      const gchar *module_name,
+		      const gchar *suffix)
 {
   gchar *filename;
   gchar *result;
-	
+
   if (strncmp (module_name, "lib", 3) == 0)
     filename = (gchar *)module_name;
   else
-    filename =  g_strconcat ("lib", module_name, ".la", NULL);
+    filename = g_strconcat ("lib", module_name, suffix, NULL);
 
   if (directory && *directory)
     result = g_build_filename (directory, filename, NULL);
@@ -185,7 +187,7 @@ _ctk_find_module (const gchar *name,
     {
       gchar *tmp_name;
 
-      tmp_name = g_module_build_path (*path, name);
+      tmp_name = module_build_path (*path, name, "." G_MODULE_SUFFIX);
       if (g_file_test (tmp_name, G_FILE_TEST_EXISTS))
 	{
 	  module_name = tmp_name;
@@ -193,7 +195,7 @@ _ctk_find_module (const gchar *name,
 	}
       g_free(tmp_name);
 
-      tmp_name = module_build_la_path (*path, name);
+      tmp_name = module_build_path (*path, name, ".la");
       if (g_file_test (tmp_name, G_FILE_TEST_EXISTS))
 	{
 	  module_name = tmp_name;
@@ -219,7 +221,7 @@ find_module (const gchar *name)
       /* As last resort, try loading without an absolute path (using system
        * library path)
        */
-      module_name = g_module_build_path (NULL, name);
+      module_name = module_build_path (NULL, name, "." G_MODULE_SUFFIX);
     }
 
   module = g_module_open (module_name, G_MODULE_BIND_LOCAL | G_MODULE_BIND_LAZY);
