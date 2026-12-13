@@ -103,6 +103,7 @@ reftest_module_new (const char *directory,
 
       g_free (full_path);
       full_path = g_build_filename (libtool_dir, module_name, NULL);
+      g_free (libtool_dir);
 
       result = reftest_module_find_existing (full_path);
       if (result)
